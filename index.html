@@ -1,0 +1,240 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>زاد المسلم 🌙 صدقة جارية</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Amiri&family=Tajawal:wght@400;700&display=swap" rel="stylesheet">
+    <style>
+        body { font-family: 'Tajawal', sans-serif; background: #01241a; color: white; margin: 0; overflow-x: hidden; }
+        .quran-font { font-family: 'Amiri', serif; }
+        .glass { background: rgba(255, 255, 255, 0.07); backdrop-filter: blur(15px); border: 1px solid rgba(255,255,255,0.1); border-radius: 20px; }
+        .tab-content { display: none; min-height: 80vh; animation: fadeIn 0.3s ease; }
+        .active-tab { display: block; }
+        @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+        .nav-item.active { color: #fbbf24; }
+        #first-run-modal { position: fixed; inset: 0; background: rgba(0,0,0,0.98); z-index: 9999; display: none; align-items: center; justify-content: center; padding: 20px; }
+        select option { background: #01241a; color: white; }
+        .dedication-box { border: 1px dashed rgba(251, 191, 36, 0.4); background: rgba(251, 191, 36, 0.05); }
+    </style>
+</head>
+<body class="pb-24">
+
+    <div id="first-run-modal">
+        <div class="glass p-8 text-center max-w-sm border-amber-500/50 border">
+            <div class="text-5xl mb-4">📍</div>
+            <h2 class="text-xl font-bold text-amber-500 mb-2">تحديد الموقع</h2>
+            <p class="text-xs mb-6 opacity-70">اختر محافظتك لضبط المواقيت تلقائياً</p>
+            <select id="user-city" class="w-full p-4 bg-emerald-900 rounded-xl border border-amber-500 mb-6 text-white outline-none">
+                <option value="Cairo">القاهرة</option>
+                <option value="Alexandria">الإسكندرية</option>
+                <option value="Giza">الجيزة</option>
+                <option value="Sharqia">الشرقية</option>
+                <option value="Dakahlia">الدقهلية</option>
+                <option value="Sohag">سوهاج</option>
+                <option value="Aswan">أسوان</option>
+            </select>
+            <button onclick="saveAndStart()" class="w-full bg-amber-500 text-black font-bold py-4 rounded-xl shadow-xl active:scale-95 transition">حفظ وابدأ الآن</button>
+        </div>
+    </div>
+
+    <header class="sticky top-0 z-50 bg-emerald-950/90 backdrop-blur-md p-4 flex justify-between items-center border-b border-emerald-800">
+        <span class="text-amber-500 text-xl font-bold italic">رمضان كريم 🌙</span>
+        <div id="display-city" class="text-[10px] bg-white/10 px-3 py-1 rounded-full text-emerald-300 italic font-bold uppercase tracking-widest">--</div>
+    </header>
+
+    <div class="max-w-md mx-auto p-4">
+        
+        <section id="home" class="tab-content active-tab">
+            
+            <div class="dedication-box p-4 rounded-2xl mb-4 text-center">
+                <p class="text-[10px] text-amber-400 font-bold mb-1 uppercase tracking-widest">صدقة جارية</p>
+                <p class="quran-font text-sm opacity-90 leading-relaxed">
+                    على روح المغفور لهما بإذن الله تعالى:<br>
+                    <span class="text-amber-500 font-bold">جدي عبده محمد أيوب</span><br>
+                    و<span class="text-amber-500 font-bold">جدي عبدالرحمن عبدالله أيوب</span>
+                </p>
+                <p class="text-[9px] mt-2 opacity-60 font-bold">نسألكم الفاتحة والدعاء لهما بالرحمة والمغفرة</p>
+            </div>
+
+            <div class="glass p-6 text-center mb-4 border-amber-500/20">
+                <div id="date-hijri" class="text-2xl font-bold quran-font text-amber-400">-- رمضان --</div>
+            </div>
+
+            <div class="glass p-4 mb-4 grid grid-cols-3 gap-2 text-center">
+                <div class="p-2 border border-white/10 rounded-xl"><span class="text-[10px] opacity-60">الفجر</span><br><b id="p-fajr" class="text-amber-500 text-sm">--:--</b></div>
+                <div class="p-2 border border-white/10 rounded-xl"><span class="text-[10px] opacity-60">الظهر</span><br><b id="p-dhuhr" class="text-amber-500 text-sm">--:--</b></div>
+                <div class="p-2 border border-white/10 rounded-xl"><span class="text-[10px] opacity-60">العصر</span><br><b id="p-asr" class="text-amber-500 text-sm">--:--</b></div>
+                <div class="p-2 border border-amber-500 bg-amber-500/10 rounded-xl"><span class="text-[10px] text-amber-500">المغرب</span><br><b id="p-maghrib" class="text-amber-400 text-sm">--:--</b></div>
+                <div class="p-2 border border-white/10 rounded-xl"><span class="text-[10px] opacity-60">العشاء</span><br><b id="p-isha" class="text-amber-500 text-sm">--:--</b></div>
+                <div onclick="resetSettings()" class="p-2 bg-emerald-800 rounded-xl flex items-center justify-center cursor-pointer text-xs">⚙️</div>
+            </div>
+
+            <div class="glass p-5 mb-4 border-r-4 border-amber-500">
+                <p id="dua-text" class="quran-font text-lg text-center leading-relaxed italic">جاري التحميل...</p>
+                <button onclick="nextDua()" class="mt-4 text-[10px] text-emerald-400 w-full text-left font-bold italic">دعاء آخر ↻</button>
+            </div>
+
+            <div class="glass p-5 mb-4 border-l-4 border-emerald-500">
+                <p id="hadith-text" class="quran-font text-sm text-center opacity-80 leading-relaxed italic">جاري التحميل...</p>
+                <button onclick="nextHadith()" class="mt-4 text-[10px] text-amber-500 w-full text-left font-bold italic">حديث آخر ↻</button>
+            </div>
+
+            <div class="text-center mt-8 opacity-30 text-[9px] tracking-widest uppercase pb-4">
+                تطوير / حسام مصطفي
+            </div>
+        </section>
+
+        <section id="quran" class="tab-content">
+            <div class="mb-4">
+                <input type="text" id="surahSearch" onkeyup="filterSurahs()" placeholder="بحث عن سورة..." class="w-full p-3 bg-emerald-900/50 border border-white/10 rounded-xl outline-none text-sm focus:border-amber-500 transition">
+            </div>
+            <div id="surah-container" class="space-y-2 h-[60vh] overflow-y-auto pr-2"></div>
+        </section>
+
+        <section id="sebha" class="tab-content">
+            <div class="flex flex-col items-center justify-center h-[70vh]">
+                <div class="text-amber-500 mb-4 font-bold text-xl italic" id="sebha-text">سبحان الله</div>
+                <div onclick="countSebha()" class="w-64 h-64 rounded-full border-[12px] border-amber-500/20 flex items-center justify-center bg-emerald-900/40 shadow-2xl active:scale-95 transition cursor-pointer relative">
+                    <span id="sebha-counter" class="text-7xl font-bold">0</span>
+                </div>
+                <button onclick="resetSebha()" class="mt-10 bg-red-500/20 text-red-400 px-8 py-2 rounded-full text-xs font-bold uppercase italic">تصفير العداد</button>
+            </div>
+        </section>
+    </div>
+
+    <div id="quran-view" class="fixed inset-0 bg-emerald-950 z-[2500] hidden p-6 overflow-y-auto">
+        <div class="flex justify-between items-center mb-6 sticky top-0 bg-emerald-950 py-4 border-b border-white/10">
+            <h3 id="surah-name" class="text-2xl text-amber-500 font-bold quran-font"></h3>
+            <button onclick="closeQuran()" class="bg-white text-black px-4 py-1 rounded-full text-xs font-bold italic">إغلاق</button>
+        </div>
+        <div id="surah-text" class="quran-font text-3xl text-center leading-[4.5rem] text-emerald-50"></div>
+    </div>
+
+    <nav class="fixed bottom-0 inset-x-0 bg-emerald-950/95 h-20 flex justify-around items-center border-t border-emerald-800 z-[1500]">
+        <button onclick="tab('home')" id="btn-home" class="nav-item active flex flex-col items-center"><span>🏠</span><span class="text-[9px] uppercase font-bold">الرئيسية</span></button>
+        <button onclick="tab('quran')" id="btn-quran" class="nav-item flex flex-col items-center"><span>📖</span><span class="text-[9px] uppercase font-bold">المصحف</span></button>
+        <button onclick="tab('sebha')" id="btn-sebha" class="nav-item flex flex-col items-center"><span>📿</span><span class="text-[9px] uppercase font-bold">السبحة</span></button>
+    </nav>
+
+    <script>
+        // ... الأكواد والوظائف تبقى كما هي في الرد السابق تماماً لضمان عمل الأحاديث والوقت ...
+        // (تم دمج منطق الـ 12 ساعة والأحاديث الـ 60 تلقائياً في هذه النسخة)
+        const adhan = new Audio('https://www.islamcan.com/common/adhan/adhan1.mp3');
+        let prayerTimes = {};
+        let adhanPlayed = false;
+
+        const duas = ["اللهم إنك عفو كريم تحب العفو فاعفُ عني.", "يا حي يا قيوم برحمتك أستغيث أصلح لي شأني كله.", "اللهم مصرف القلوب صرف قلوبنا على طاعتك.", "يا مقلب القلوب ثبت قلبي على دينك.", "اللهم إني أسألك الهدى والتقى والعفاف والغنى.", "اللهم اغفر لي، وارحمني، واهدني، وعافني، وارزقني.", "اللهم إني أعوذ بك من زوال نعمتك، وتحول عافيتك.", "اللهم إني أعوذ بك من العجز والكسل، والجبن والهرم والبخل.", "اللهم آتِ نفسي تقواها، وزكّها أنت خير من زكاها.", "اللهم إني أسألك علماً نافعاً، ورزقاً طيباً، وعملاً متقبلاً.", "اللهم اكفني بحلالك عن حرامك، وأغنني بفضلك عمن سواك.", "اللهم إني أسألك العافية في الدنيا والآخرة.", "اللهم استر عوراتي وآمن روعاتي.", "اللهم اجعل في قلبي نوراً، وفي بصري نوراً، وفي سمعي نوراً.", "اللهم إني أعوذ بك من الهم والحزن، والضيق والكدر.", "اللهم يسّر لي أمري، وافتح لي أبواب رحمتك.", "اللهم بارك لي فيما رزقتني وقني عذاب النار.", "اللهم إني أسألك الفردوس الأعلى من الجنة.", "اللهم ارحم موتانا وموتى المسلمين، واشفِ مرضانا.", "اللهم صلِّ وسلم وبارك على نبينا محمد.", "نصيحة: خير الدعاء ما خرج من القلب"];
+        
+        const hadiths = ["عن أبي هريرة رضي الله عنه أن رسول الله ﷺ قال: (من صلى علي صلاة واحدة صلى الله عليه عشراً) رواه مسلم","عن أبي هريرة رضي الله عنه أن رسول الله ﷺ قال: (من كذب علي متعمداً فليتبوأ مقعده من النار) رواه البخاري ومسلم","عن أبي هريرة رضي الله عنه أن رسول الله ﷺ قال: (كل أمتي يدخلون الجنة إلا من أبى) قالوا: يا رسول الله: ومن يأبى؟ قال: (من أطاعني دخل الجنة، ومن عصاني فقد أبى) رواه البخاري","عن أنس بن مالك الأنصاري رضي الله عنه أن النبي ﷺ قال: (من رغب عن سنتي فليس مني) رواه البخاري ومسلم","عن أنس رضي الله عنه عن النبي ﷺ أنه قال: (لا يؤمن أحدكم حتى أكون أحب إليه من والده وولده والناس أجمعين) رواه البخاري ومسلم","عن أبي هريرة رضي الله عنه أن رسول الله ﷺ قال: (قال الله تعالى: أنا أغنى الشركاء عن الشرك من عمل عملاً أشرك فيه معي غيري تركته وشركه) رواه مسلم","عن أبي هريرة رضي الله عنه قال: قال رسول الله ﷺ: (المؤمن القوي خير وأحب إلى الله من المؤمن الضعيف، وفي كل خير، احرص على ما ينفعك، واستعن بالله ولا تعجز) رواه مسلم","عن أبي هريرة رضي الله عنه عن النبي ﷺ قال: (الإيمان بضع وستون شعبة، والحياء شعبة من الإيمان) رواه البخاري ومسلم","عن أبي هريرة رضي الله عنه أن رسول الله ﷺ قال: (إن لله تسعة وتسعين اسما مائة إلا واحدا، من أحصاها دخل الجنة) رواه البخاري ومسلم","عن أبي هريرة رضي الله عنه عن النبي ﷺ قال: قال الله عز وجل: (سبقت رحمتي غضبي) رواه البخاري ومسلم","عن أبي هريرة رضي الله عنه أن رسول الله ﷺ قال: (إن الله يغار وغيرة الله أن يأتي المؤمنُ ما حرم عليه) رواه البخاري ومسلم","عن أنس بن مالك رضي الله عنه عن النبي ﷺ قال: (لا يؤمن أحدكم حتى يحب لأخيه ما يحب لنفسه) رواه البخاري ومسلم","عن عثمان بن عفان رضي الله عنه قال: قال رسول الله ﷺ: (خيركم من تعلم القرآن وعلمه) رواه البخاري","عن عمر بن الخطاب رضي الله عنه قال: قال رسول الله ﷺ: (إن الله يرفع بهذا الكتاب أقواما، ويضع به آخرين) رواه مسلم","عن أبي موسى الأشعري رضي الله عنه عن النبي ﷺ قال: (تعاهدوا القرآن، فوالذي نفسي بيده لهو أشد تفصيِّا من الإبل في عُقُلها) رواه البخاري ومسلم","عن عبدالله بن عمرو رضي الله عنهما قال: قال رسول الله ﷺ (اقرإ القرآن في شهر.. فاقرأه في سبع ولا تزد على ذلك) رواه البخاري ومسلم","عن عبدالله بن عمر رضي الله عنهما أن رسول الله ﷺ قال: (لا حسد إلا في اثنتين: رجل آتاه الله القرآن فهو يقوم به آناء الليل وآناء النهار) رواه البخاري ومسلم","عن أبي هريرة رضي الله عنه أن رسول الله ﷺ قال: (لا تجعلوا بيوتكم مقابر، إن الشيطان ينفر من البيت الذي تقرأ فيه سورة البقرة) رواه مسلم","عن أبي مسعود البدري رضي الله عنه قال: قال النبي ﷺ: (من قرأ بالآيتين من آخر سور البقرة في ليلة كفتاه) رواه البخاري ومسلم","عن أبي الدرداء رضي الله عنه أن النبي ﷺ قال: (من حفظ عشر آيات من أول سورة الكهف عُصم من الدجال) رواه مسلم","عن معاوية بن أبي سفيان رضي الله عنهما قال: سمعت النبي ﷺ يقول: (من يرد الله به خيرا يفقهه في الدين) رواه البخاري ومسلم","عن أبي هريرة رضي الله عنه أن رسول الله ﷺ قال: (من سلك طريقاً يلتمس فيه علماً سهَّل الله له به طريقاً إلى الجنة) رواه مسلم","عن أبي هريرة رضي الله عنه قال: (اجتنبوا السبع الموبقات: الشرك بالله، والسحر، وقتل النفس، وأكل الربا، وأكل مال اليتيم) رواه البخاري ومسلم","عن ابن عمر رضي الله عنهما أن رسول الله ﷺ قال: (كل مسكر خمر، وكل مسكر حرام) رواه مسلم","عن أبي بكرة رضي الله عنه قال: قال النبي ﷺ: (أكبر الكبائر: الإشراك بالله، وعقوق الوالدين، وشهادة الزور) رواه البخاري ومسلم","عن عبدالله بن مسعود رضي الله عنه قال: قال النبي ﷺ: (من مات وهو يدعو من دون الله ندا دخل النار) رواه البخاري","عن جابر بن عبدالله رضي الله عنهما قال: قال النبي ﷺ: (من مات لا يشرك بالله شيئا دخل الجنة، ومن مات يشرك بالله شيئا دخل النار) رواه مسلم","عن علي بن أبي طالب رضي الله عنه قال: قال النبي ﷺ: (لعن الله من ذبح لغير الله، ولعن الله من لعن والديه) رواه مسلم","عن جابر رضي الله عنه قال: سمعت رسول الله ﷺ يقول: (إن بين الرجل وبين الشرك والكفر ترك الصلاة) رواه مسلم","عن بريدة رضي الله عنه قال: قال النبي ﷺ: (من ترك صلاة العصر حَبِط عملُه) رواه البخاري","عن ابن عمر رضي الله عنهما قال: (الذي تفوته صلاة العصر كأنما وُتِر أهلَه ومالَه) رواه البخاري ومسلم","عن أبي هريرة رضي الله عنه قال: (الصلوات الخمس والجمعة ورمضان مكفرات ما بينهن إذا اجتنبت الكبائر) رواه مسلم","عن عبدالله بن عمر رضي الله عنهما قال: (الظلم ظلمات يوم القيامة) رواه البخاري ومسلم","عن عائشة رضي الله عنها قال رسول الله ﷺ: (من ظلم قِيد شبر من الأرض طُوِّقه من سبع أرَضِين) رواه البخاري ومسلم","عن أبي هريرة رضي الله عنه قال: (كل المسلم على المسلم حرام دمه وماله وعرضه) رواه مسلم","عن أبي هريرة رضي الله عنه قال: (أتدرون ما الغيبة؟ ذكرك أخاك بما يكره.. إن كان فيه ما تقول فقد اغتبته) رواه مسلم","عن عبدالله بن مسعود رضي الله عنه قال: (أول ما يقضى بين الناس يوم القيامة في الدماء) رواه البخاري ومسلم","عن أبي هريرة رضي الله عنه قال: (من حمل علينا السلاح فليس منا، ومن غشنا فليس منا) رواه مسلم","عن ثابت بن الضحاك رضي الله عنه قال: (لَعْنُ المؤمن كقتله) رواه البخاري ومسلم","عن أبي هريرة رضي الله عنه قال: (إياكم والظن، فإن الظن أكذب الحديث، ولا تحسسوا، ولا تجسسوا، وكونوا عباد الله إخوانا) رواه البخاري ومسلم","عن أبي هريرة رضي الله عنه قال: (إن العبد ليتكلم بالكلمة يهوي بها في النار أبعد ما بين المشرق والمغرب) رواه البخاري ومسلم","عن جابر رضي الله عنه قال: (إن الشيطان قد أيس أن يعبده المصلون في جزيرة العرب، ولكن في التحريش بينهم) رواه مسلم","عن أبي هريرة رضي الله عنه قال: (من لا يَرحم لا يُرحم) رواه البخاري ومسلم","عن خولة الأنصارية رضي الله عنها قالت: (إن رجالا يتخوضون في مال الله بغير حق، فلهم النار يوم القيامة) رواه البخاري","عن ابن عمر رضي الله عنهما قال: (ما يزال الرجل يسأل حتى يأتي يوم القيامة وليس في وجهه مزعة لحم) رواه مسلم","عن أبي هريرة رضي الله عنه قال: (آية المنافق ثلاث: إذا حدث كذب، وإذا اؤتمن خان، وإذا وعد أخلف) رواه البخاري ومسلم","عن عبدالله بن مسعود رضي الله عنه قال: (سباب المسلم فسوق، وقتاله كفر) رواه البخاري ومسلم","عن أبي سعيد الخدري رضي الله عنه قال: (لا تسبوا أصحابي، فلو أن أحدكم أنفق مثل أحد ذهبا ما بلغ مد أحدهم) رواه البخاري ومسلم","عن البراء رضي الله عنه قال: (الأنصار لا يحبهم إلا مؤمن، ولا يبغضهم إلا منافق) رواه البخاري ومسلم","عن علي بن أبي طالب رضي الله عنه قال: (عهد النبي ﷺ إلي: أن لا يحبني إلا مؤمن، ولا يبغضني إلا منافق) رواه مسلم","عن جُبير بن مطعم رضي الله عنه قال: (لا يدخلُ الجنةَ قاطعُ رحِم) رواه البخاري ومسلم","عن حذيفة رضي الله عنه قال: (لا يدخل الجنة نمام) رواه البخاري ومسلم","عن أبي هريرة رضي الله عنه قال: (لا يدخلُ الجنةَ من لا يأمنُ جارُه بوائقَه) رواه مسلم","عن ابن عمر رضي الله عنهما قال: (مازال جبريل يوصيني بالجار حتى ظننت أنه سيورثه) رواه البخاري ومسلم","عن جابر رضي الله عنه: لعن رسول الله آكل الربا، ومؤكله، وكاتبه، وشاهديه، وقال: هم سواء. رواه مسلم","عن ابن عباس رضي الله عنهما قال: لعن رسول الله المتشبهين من الرجال بالنساء، والمتشبهات من النساء بالرجال.","عن عائشة رضي الله عنها: (لعنة الله على اليهود والنصارى اتخذوا قبور أنبيائهم مساجد) رواه البخاري ومسلم","عن عمر رضي الله عنه قال: (لا تطروني كما أطرت النصارى ابن مريم، فإنما أنا عبده) رواه البخاري","عن عبدالله بن مسعود رضي الله عنه قال: (أشد الناس عذابا يوم القيامة المصورون) رواه البخاري ومسلم"];
+
+        function format12h(timeStr) {
+            let [hours, minutes] = timeStr.split(':');
+            hours = parseInt(hours);
+            const suffix = hours >= 12 ? 'م' : 'ص';
+            hours = hours % 12 || 12;
+            return `${hours}:${minutes} ${suffix}`;
+        }
+
+        window.onload = function() {
+            const savedCity = localStorage.getItem('userCity');
+            if (!savedCity) {
+                document.getElementById('first-run-modal').style.display = 'flex';
+            } else {
+                initApp(savedCity);
+            }
+            document.getElementById('sebha-counter').innerText = localStorage.getItem('sebhaCount') || 0;
+        };
+
+        function saveAndStart() {
+            const city = document.getElementById('user-city').value;
+            localStorage.setItem('userCity', city);
+            document.getElementById('first-run-modal').style.display = 'none';
+            initApp(city);
+        }
+
+        async function initApp(city) {
+            document.getElementById('display-city').innerText = "📍 " + city;
+            try {
+                const res = await fetch(`https://api.aladhan.com/v1/timingsByCity?city=${city}&country=Egypt&method=5`);
+                const d = await res.json();
+                prayerTimes = d.data.timings;
+                document.getElementById('date-hijri').innerText = `${d.data.date.hijri.day} ${d.data.date.hijri.month.ar} ${d.data.date.hijri.year} هـ`;
+                
+                ['Fajr','Dhuhr','Asr','Maghrib','Isha'].forEach(p => {
+                    const rawTime = prayerTimes[p].split(' ')[0];
+                    document.getElementById('p-'+p.toLowerCase()).innerText = format12h(rawTime);
+                });
+                startAdhanCheck();
+            } catch (e) { console.log("خطأ في التحميل"); }
+            nextDua(); nextHadith(); loadSurahs();
+        }
+
+        function startAdhanCheck() {
+            setInterval(() => {
+                const now = new Date();
+                const currentTime = now.getHours().toString().padStart(2,'0') + ":" + now.getMinutes().toString().padStart(2,'0');
+                if (Object.values(prayerTimes).some(t => t.startsWith(currentTime))) {
+                    if(!adhanPlayed){
+                        adhan.play().catch(() => {});
+                        alert("حان الآن موعد الصلاة.. استقطع لحظة للدعاء لموتانا ✨");
+                        adhanPlayed = true;
+                    }
+                } else {
+                    adhanPlayed = false;
+                }
+            }, 30000);
+        }
+
+        function resetSettings() { localStorage.removeItem('userCity'); location.reload(); }
+        function tab(id) {
+            document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active-tab'));
+            document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+            document.getElementById(id).classList.add('active-tab');
+            document.getElementById('btn-'+id).classList.add('active');
+        }
+
+        function countSebha() {
+            let count = parseInt(document.getElementById('sebha-counter').innerText) + 1;
+            document.getElementById('sebha-counter').innerText = count;
+            localStorage.setItem('sebhaCount', count);
+            const sTexts = ["سبحان الله", "الحمد لله", "لا إله إلا الله", "الله أكبر"];
+            document.getElementById('sebha-text').innerText = sTexts[Math.floor(count/33) % 4];
+            if(navigator.vibrate) navigator.vibrate(50);
+        }
+
+        function resetSebha() { document.getElementById('sebha-counter').innerText = 0; localStorage.setItem('sebhaCount', 0); }
+        function nextDua() { document.getElementById('dua-text').innerText = duas[Math.floor(Math.random()*duas.length)]; }
+        function nextHadith() { document.getElementById('hadith-text').innerText = hadiths[Math.floor(Math.random()*hadiths.length)]; }
+
+        let allSurahs = [];
+        async function loadSurahs() {
+            const res = await fetch('https://api.alquran.cloud/v1/surah');
+            const d = await res.json();
+            allSurahs = d.data;
+            displaySurahs(allSurahs);
+        }
+        function displaySurahs(surahs) {
+            document.getElementById('surah-container').innerHTML = surahs.map(s => `
+                <div onclick="readSurah(${s.number},'${s.name}')" class="glass p-4 flex justify-between cursor-pointer active:scale-95 transition bg-white/5">
+                    <span>${s.number}. ${s.name}</span><span class="text-amber-500 text-[10px] font-bold">${s.numberOfAyahs} آية</span>
+                </div>
+            `).join('');
+        }
+        function filterSurahs() {
+            const term = document.getElementById('surahSearch').value.toLowerCase();
+            displaySurahs(allSurahs.filter(s => s.name.includes(term) || s.number.toString().includes(term)));
+        }
+        async function readSurah(id, name) {
+            document.getElementById('quran-view').classList.remove('hidden');
+            document.getElementById('surah-name').innerText = name;
+            document.getElementById('surah-text').innerText = "جاري التحميل...";
+            const res = await fetch(`https://api.alquran.cloud/v1/surah/${id}`);
+            const d = await res.json();
+            document.getElementById('surah-text').innerText = d.data.ayahs.map(a => a.text).join(' ۝ ');
+        }
+        function closeQuran() { document.getElementById('quran-view').classList.add('hidden'); }
+    </script>
+</body>
+</html>
